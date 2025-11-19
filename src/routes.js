@@ -13,6 +13,20 @@ router.get('/recipes', async (req, res) => {
 	res.render('recipes', { recipes })
 })
 
+router.get('/recipes/random', async (req, res) => {
+	const db = await getDbConnection()
+	const recipes = await db.all('SELECT * FROM recipes')
+	
+	if (recipes.length === 0) {
+		return res.redirect('/recipes')
+	}
+	
+	const randomIndex = Math.floor(Math.random() * recipes.length)
+	const randomRecipe = recipes[randomIndex]
+	
+	res.redirect(`/recipes/${randomRecipe.id}`)
+})
+
 router.get('/recipes/:id', async (req, res) => {
 	const db = await getDbConnection()
 	const recipeId = req.params.id
