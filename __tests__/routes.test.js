@@ -64,4 +64,26 @@ describe('Routes', () => {
     expect(recipe).toBeDefined();
     expect(recipe.title).toBe(newRecipe.title);
   });
+
+  test('GET /recipes/random should redirect to a random recipe', async () => {
+    // Ensure there's at least one recipe in the database
+    await db.run('INSERT INTO recipes (title, ingredients, method) VALUES (?, ?, ?)', [
+      'Test Recipe',
+      'Test ingredients',
+      'Test method'
+    ]);
+    
+    const response = await request(app).get('/recipes/random');
+    expect(response.status).toBe(302); // Redirect status
+    expect(response.headers.location).toMatch(/^\/recipes\/\d+$/);
+  });
+
+  test('GET /recipes/random should redirect to /recipes when no recipes exist', async () => {
+    // Clear all recipes
+    await db.run('DELETE FROM recipes');
+    
+    const response = await request(app).get('/recipes/random');
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe('/recipes');
+  });
 });
